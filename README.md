@@ -13,6 +13,10 @@ npm run dev
 
 Open [de frontend](http://localhost:3000). Start de Spring Boot-backend via IntelliJ op poort 8080. Configureer de Spotify Client ID en Client Secret in de backend om echte zoekresultaten op te halen.
 
-De frontend gebruikt `GET /api/tracks/search?q=...`. Draait de backend op een ander adres, kopieer dan `.env.example` naar `.env.local` en wijzig `NEXT_PUBLIC_BACKEND_URL`. Herstart Next.js na de wijziging. Draait de frontend op een andere origin, stel dan `FRONTEND_ORIGIN` in bij de backend.
+De frontend gebruikt `GET /api/tracks/search?q=...`. Draait de backend op een ander adres, kopieer dan `.env.example` naar `.env.local` en wijzig `BACKEND_URL`. Herstart Next.js na de wijziging. Draait de frontend op een andere origin, stel dan `FRONTEND_ORIGIN` in bij de backend.
 
 Controleer de productiebuild met `npm run build`.
+
+## Docker
+
+De Dockerfile bouwt een zelfstandige Next.js-server. Start de volledige applicatie vanuit de backendrepository met `docker compose up -d --build --wait`. Zie DOCKER.md in de backendrepository voor de frontendlocatie en configuratie.
