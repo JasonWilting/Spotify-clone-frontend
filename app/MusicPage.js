@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import TrackActions from "./TrackActions";
 
 
 const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || (typeof window === "undefined" ? "http://localhost:3000" : window.location.origin);
@@ -24,24 +25,7 @@ function TrackRow({ track, spotifyId, fallback, children }) {
   );
 }
 
-function LikeButton({ liked, trackName, pending, error, disabled, onClick }) {
-  const action = liked ? "Unlike" : "Like";
-  return (
-    <>
-      <button className="track-action" type="button" disabled={disabled || pending}
-        aria-label={trackName ? `${action}: ${trackName}` : action} onClick={onClick}>
-        {pending ? (liked ? "Verwijderen…" : "Opslaan…") : action}
-      </button>
-      {error && (
-        <span className="track-error" role="status">
-          {liked ? "Verwijderen mislukt. Probeer het opnieuw." : "Opslaan mislukt. Probeer het opnieuw."}
-        </span>
-      )}
-    </>
-  );
-}
-
-function LikedTrackRow({ spotifyId, knownTrack, pending, error, onUnlike }) {
+export function LikedTrackRow({ spotifyId, knownTrack, playlistId, onRemoved }) {
   const [details, setDetails] = useState({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
 
@@ -71,27 +55,27 @@ function LikedTrackRow({ spotifyId, knownTrack, pending, error, onUnlike }) {
           setAttempt((previous) => previous + 1);
         }}>Opnieuw proberen</button>
       )}
-      <LikeButton liked trackName={track?.name} pending={pending} error={error} onClick={onUnlike} />
+      <TrackActions spotifyId={spotifyId} trackName={track?.name} playlistId={playlistId} onRemoved={onRemoved} />
     </TrackRow>
   );
 }
 
 export default function MusicPage({ user, view }) {
-  const activeUser = useRef(null);
-  activeUser.current = user?.id;
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState({ status: "idle" });
   const [library, setLibrary] = useState({ status: "signed-out" });
   const [libraryAttempt, setLibraryAttempt] = useState(0);
-  const [pendingLikes, setPendingLikes] = useState({});
-  const [likeErrors, setLikeErrors] = useState({});
-  const [knownTracks, setKnownTracks] = useState({});
+
   const [visibleCount, setVisibleCount] = useState(pageSize);
+  useEffect(() => {
+    const changed = () => setLibraryAttempt((value) => value + 1);
+    window.addEventListener('likes-changed', changed);
+    return () => window.removeEventListener('likes-changed', changed);
+  }, []);
+
 
   useEffect(() => {
-    setKnownTracks({});
-    setPendingLikes({});
-    setLikeErrors({});
+
     setVisibleCount(pageSize);
     if (!user) {
       setLibrary({ status: "signed-out" });
@@ -116,38 +100,6 @@ export default function MusicPage({ user, view }) {
     loadLibrary();
     return () => request.abort();
   }, [libraryAttempt, user]);
-
-  async function updateLike(id, liked, track) {
-    setPendingLikes((previous) => ({ ...previous, [id]: true }));
-    setLikeErrors((previous) => ({ ...previous, [id]: false }));
-    try {
-      const response = await fetch(new URL(`/api/liked-tracks/${id}`, backendUrl), {
-        method: liked ? "PUT" : "DELETE",
-        credentials: "include",
-        signal: AbortSignal.timeout(10000),
-      });
-      if (activeUser.current !== user?.id) return;
-      if (!response.ok) throw new Error("Like bijwerken mislukt");
-      if (liked) {
-        setKnownTracks((previous) => ({ ...previous, [id]: track }));
-      } else {
-        setKnownTracks((previous) => {
-          const remaining = { ...previous };
-          delete remaining[id];
-          return remaining;
-        });
-      }
-      setLibrary((previous) => {
-        if (previous.userId !== user.id) return previous;
-        const remaining = previous.ids.filter((savedId) => savedId !== id);
-        return { ...previous, ids: liked ? [id, ...remaining] : remaining };
-      });
-    } catch {
-      if (activeUser.current === user?.id) setLikeErrors((previous) => ({ ...previous, [id]: true }));
-    } finally {
-      if (activeUser.current === user?.id) setPendingLikes((previous) => ({ ...previous, [id]: false }));
-    }
-  }
 
   async function searchTracks(event) {
     event.preventDefault();
@@ -204,13 +156,9 @@ export default function MusicPage({ user, view }) {
           {search.status === "success" && search.tracks.length > 0 && (
             <ul className="tracks">
               {search.tracks.map((track) => {
-                const liked = library.ids?.includes(track.id);
                 return (
                   <TrackRow key={track.id} track={track} spotifyId={track.id}>
-                    <LikeButton liked={liked} trackName={track.name}
-                      pending={pendingLikes[track.id]} error={likeErrors[track.id]}
-                      disabled={library.status !== "ready"}
-                      onClick={() => updateLike(track.id, !liked, track)} />
+                    <TrackActions spotifyId={track.id} trackName={track.name} />
                   </TrackRow>
                 );
               })}
@@ -237,9 +185,7 @@ export default function MusicPage({ user, view }) {
               ? <p className="status">Je hebt nog geen nummers geliket.</p>
               : <ul className="tracks">
                 {library.ids.slice(0, visibleCount).map((spotifyId) => (
-                  <LikedTrackRow key={spotifyId} spotifyId={spotifyId} knownTrack={knownTracks[spotifyId]}
-                    pending={pendingLikes[spotifyId]} error={likeErrors[spotifyId]}
-                    onUnlike={() => updateLike(spotifyId, false)} />
+                  <LikedTrackRow key={spotifyId} spotifyId={spotifyId} />
                 ))}
               </ul>
           )}

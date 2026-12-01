@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import MusicPage from "./MusicPage";
+import Playlists from "./Playlists";
 
 const backend = process.env.NEXT_PUBLIC_BACKEND_URL || (typeof window === "undefined" ? "http://localhost:3000" : window.location.origin);
 
@@ -64,12 +65,13 @@ export default function SessionPage({ view }) {
         <Link className="brand" href="/zoeken">Spotify Clone</Link>
         <Link className="nav-link" href="/zoeken" aria-current={view === "search" ? "page" : undefined}>Zoeken</Link>
         <Link className="nav-link" href="/gelikete-nummers" aria-current={view === "liked" ? "page" : undefined}>Gelikete nummers</Link>
+        <Link className="nav-link" href="/playlists" aria-current={view === "playlists" ? "page" : undefined}>Playlists</Link>
         <p className="signed-in">{user.username}</p>
         <button type="button" disabled={busy} onClick={logout}>Uitloggen</button>
       </aside>
       <main>
         {error && <p className="results" role="status">{error}</p>}
-        <MusicPage key={user.id} user={user} view={view} />
+        {view === "playlists" ? <Playlists key={user.id} /> : <MusicPage key={user.id} user={user} view={view} />}
       </main>
     </div>
   );

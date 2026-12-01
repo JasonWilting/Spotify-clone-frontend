@@ -71,3 +71,17 @@ button:disabled { opacity: .55; cursor: default; }
 .session-status { margin: 24px; padding: 24px; }
 .signed-in { margin-top: 32px; color: #c8c8c8; }
 .nav-link[aria-current=page] { color: #1ed760; font-weight: 700; }
+
+.playlist-picker-content { margin-top: 12px; max-width: 100%; }
+.playlist-picker form { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.playlist-picker label { display: grid; gap: 6px; }
+.playlist-picker select { font: inherit; max-width: 260px; padding: 8px; border-radius: 8px; background: #222; color: #fff; }
+.playlist-content { flex-basis: 100%; min-width: 0; }
+.track-menu { position: relative; }
+.track-menu-trigger { font-size: 1.5rem; line-height: 1; background: #303030; color: white; }
+.track-menu-panel { position: relative; width: min(280px, 70vw); margin-top: 8px; padding: 12px; border: 1px solid #505050; border-radius: 12px; background: #252525; box-shadow: 0 8px 24px #0006; }
+.track-menu-panel > button { display: block; width: 100%; text-align: left; margin-bottom: 6px; background: #353535; color: white; font-size: .875rem; }
+.track-menu-panel label { display: grid; gap: 8px; margin: 12px 0; }
+.track-menu-panel select { font: inherit; width: 100%; min-width: 0; padding: 8px; background: #151515; color: white; }
+.track-menu-panel small { display: block; color: #c8c8c8; }
+.track-menu-panel p { margin: 8px 0 0; font-size: .875rem; }
