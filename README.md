@@ -17,6 +17,12 @@ De frontend gebruikt `GET /api/tracks/search?q=...`. Draait de backend op een an
 
 Controleer de productiebuild met `npm run build`.
 
+## Muziek beluisteren
+
+Op de branch `music-control` heeft ieder nummer in zoekresultaten, gelikete nummers en playlists een knop **Beluisteren**. Klik daarna op afspelen in de Spotify-speler onderaan. De speler blijft tijdens navigatie beschikbaar; sluiten of uitloggen stopt de weergave. Bij problemen kun je de speler herladen of het nummer in Spotify openen.
+
+De officiële Spotify Embed verzorgt het geluid en de afspeelknoppen. Spotify bepaalt of je een preview of het volledige nummer kunt horen, afhankelijk van onder andere Spotify-login, account en browser. Inloggen in deze app logt je niet in bij Spotify. Er is geen extra SDK-configuratie nodig.
+
 ## Docker
 
 De Dockerfile bouwt een zelfstandige Next.js-server. Start de volledige applicatie vanuit de backendrepository met `docker compose up -d --build --wait`. Zie DOCKER.md in de backendrepository voor de frontendlocatie en configuratie.

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import TrackActions from "./TrackActions";
+import { usePlayback } from "./MusicPlayer";
 
 
 const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || (typeof window === "undefined" ? "http://localhost:3000" : window.location.origin);
@@ -9,6 +10,7 @@ const libraryUrl = new URL("/api/liked-tracks", backendUrl);
 const pageSize = 10;
 
 function TrackRow({ track, spotifyId, fallback, children }) {
+  const { selectTrack, selectedId } = usePlayback();
   const cover = track?.album?.images?.[0]?.url;
   return (
     <li className="track">
@@ -17,6 +19,11 @@ function TrackRow({ track, spotifyId, fallback, children }) {
         <strong>{track?.name ?? fallback}</strong>
         {track && <span>{track.artists?.map((artist) => artist.name).join(", ")}</span>}
       </div>
+      <button type="button" className="track-action" aria-pressed={selectedId === spotifyId}
+        aria-label={`Beluister ${track?.name || "nummer"}`}
+        onClick={() => selectTrack(spotifyId, track?.name)}>
+        {selectedId === spotifyId ? "In de speler" : "Beluisteren"}
+      </button>
       <a href={`https://open.spotify.com/track/${spotifyId}`} target="_blank" rel="noreferrer">
         Open in Spotify
       </a>

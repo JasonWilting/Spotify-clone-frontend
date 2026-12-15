@@ -7,6 +7,13 @@
 
 * { box-sizing: border-box; }
 body { margin: 0; }
+body:has(.music-player) { padding-bottom: 350px; }
+.music-player { position: fixed; bottom: 0; left: 0; right: 0; z-index: 20; padding: 12px 24px; background: #181818; border-top: 1px solid #505050; max-height: 65vh; overflow-y: auto; }
+.music-player-heading, .music-player-help { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.music-player-heading { justify-content: space-between; }
+.music-player-hint, .music-player-help { font-size: .875rem; color: #c8c8c8; }
+.music-player iframe { display: block; border: 0; border-radius: 12px; margin: 8px 0; }
+.track-action[aria-pressed=true] { background: #b6f5cc; }
 a { color: inherit; }
 button, input { font: inherit; }
 

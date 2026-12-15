@@ -1,4 +1,5 @@
 import "./globals.css";
+import MusicPlayer from "./MusicPlayer";
 
 export const metadata = {
   title: "Spotify Clone",
@@ -8,7 +9,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="nl">
-      <body>{children}</body>
+      <body><MusicPlayer>{children}</MusicPlayer></body>
     </html>
   );
 }
